@@ -33,13 +33,10 @@ const app = express();
 // ==================== MIDDLEWARE ====================
 
 // Trust proxy (for rate limiting behind reverse proxy)
-app.set('trust proxy', 1);
+if (process.env.TRUST_PROXY === 'true') app.set('trust proxy', 1);
 
 // Security middleware
 app.use(helmetConfig);
-app.use(xssProtection);
-app.use(mongoSanitizeConfig);
-app.use(hppConfig);
 
 // CORS configuration
 app.use(
@@ -54,6 +51,9 @@ app.use(
 // Body parsing middleware
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+app.use(xssProtection);
+app.use(mongoSanitizeConfig);
+app.use(hppConfig);
 
 // Compression middleware
 app.use(compression());
@@ -113,7 +113,7 @@ const startServer = async () => {
     await connectDB();
 
     // Start listening
-    const server = app.listen(config.port, () => {
+    const server = app.listen(config.port, process.env.HOST || "127.0.0.1", () => {
       logger.info(`Server running in ${config.env} mode on port ${config.port}`);
       logger.info(`API available at http://localhost:${config.port}/api/${config.apiVersion}`);
     });
@@ -167,7 +167,7 @@ const startServer = async () => {
 };
 
 // Start server if not in test environment
-if (process.env.NODE_ENV !== 'test') {
+if (require.main === module) {
   startServer();
 }
 

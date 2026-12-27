@@ -13,11 +13,11 @@ const { connectDB, disconnectDB } = require('../src/database/connection');
 describe('Example Test Suite', () => {
   before(async () => {
     // Connect to test database
-    process.env.MONGODB_URI = process.env.MONGODB_URI_TEST || 'mongodb://localhost:27017/fitness-tracker-test';
     await connectDB();
   });
 
   after(async () => {
+    if (require('mongoose').connection.readyState !== 1) return;
     // Clean up and disconnect
     await User.deleteMany({});
     await disconnectDB();

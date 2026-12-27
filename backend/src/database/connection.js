@@ -54,7 +54,7 @@ const connectDB = async () => {
     });
   } catch (err) {
     logger.error('MongoDB connection error:', err);
-    process.exit(1);
+    throw err;
   }
 };
 

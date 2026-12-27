@@ -6,14 +6,14 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
-    "test": "NODE_ENV=test mocha tests/**/*.test.js --recursive --exit --timeout 10000",
-    "test:watch": "NODE_ENV=test mocha tests/**/*.test.js --recursive --watch",
-    "test:coverage": "NODE_ENV=test nyc mocha tests/**/*.test.js --recursive --exit",
+    "test": "mocha --require ./tests/setup.js \"tests/unit/**/*.test.js\" --timeout 10000 --exit",
+    "test:watch": "mocha --require ./tests/setup.js \"tests/unit/**/*.test.js\" --watch",
+    "test:coverage": "nyc npm test",
     "lint": "eslint src/**/*.js tests/**/*.js",
     "lint:fix": "eslint src/**/*.js tests/**/*.js --fix",
     "format": "prettier --write \"src/**/*.js\" \"tests/**/*.js\"",
-    "migrate": "node scripts/migrate.js",
-    "seed": "node scripts/seed.js"
+    "seed": "node scripts/seed.js",
+    "test:integration": "mocha --require ./tests/setup.js tests/example.test.js --timeout 15000 --exit"
   },
   "dependencies": {
     "express": "^4.18.2",
@@ -64,4 +64,3 @@
     "mongodb"
   ]
 }
-
