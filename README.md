@@ -1,242 +1,40 @@
-# Fitness Tracker - Production-Ready Workout Planner
+# Fitness Tracker & Workout Planner
 
-[![CI/CD](https://github.com/your-username/Fitness-Tracker-Workout-Planner/workflows/CI/badge.svg)](https://github.com/your-username/Fitness-Tracker-Workout-Planner/actions)
-[![Code Coverage](https://codecov.io/gh/your-username/Fitness-Tracker-Workout-Planner/branch/main/graph/badge.svg)](https://codecov.io/gh/your-username/Fitness-Tracker-Workout-Planner)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+A React/Vite application with an Express API and MongoDB, for tracking workouts and exploring an exercise library.
 
-A production-ready, full-stack fitness tracking application built with **Clean Architecture** principles. Features comprehensive workout planning, exercise library, social interactions, and data visualization.
+## Install and run locally
 
-## 🚀 Features
+Requirements: Git, Node.js 22 or newer LTS, and MongoDB Community Server (https://www.mongodb.com/try/download/community). Start the MongoDB service locally, or use your own MongoDB connection string. No paid API keys are needed.
 
-- **User Management**: Secure registration and authentication with JWT
-- **Workout Planning**: Create, edit, and schedule workouts with calendar integration
-- **Exercise Library**: Searchable database with filters for muscle groups and equipment
-- **Data Visualization**: Charts and statistics for workout progress
-- **Social Features**: Posts, comments, likes, and fitness challenges
-- **Production-Ready**: Comprehensive error handling, logging, security, and monitoring
-
-## 🏗️ Architecture
-
-This project follows **Clean Architecture** principles with clear separation of concerns:
-
-```
-backend/src/
-├── entities/          # Domain models (User, Workout, Exercise, etc.)
-├── useCases/         # Business logic (RegisterUser, CreateWorkout, etc.)
-├── routes/           # HTTP handlers (RESTful API endpoints)
-├── middleware/       # Cross-cutting concerns (auth, validation, security)
-├── database/         # Database connection and configuration
-├── utils/            # Utilities (logger, errors, helpers)
-└── config/           # Configuration management
-```
-
-### Key Principles
-
-- **SOLID Principles**: Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation, Dependency Inversion
-- **Clean Architecture**: Entities → Use Cases → Interfaces → Frameworks
-- **Security First**: Input validation, sanitization, rate limiting, secure headers
-- **Observability**: Comprehensive logging, error tracking, health checks
-- **Scalability**: Database indexing, query optimization, horizontal scaling support
-
-## 📋 Prerequisites
-
-- Node.js v18 or higher
-- npm v9 or higher
-- MongoDB 7.0 or higher (local or Atlas)
-- Git
-
-## 🛠️ Quick Start
-
-### 1. Clone Repository
-
-```bash
-git clone https://github.com/your-username/Fitness-Tracker-Workout-Planner.git
-cd Fitness-Tracker-Workout-Planner
-```
-
-### 2. Backend Setup
-
-```bash
-cd backend
+```sh
+git clone https://github.com/josephjilovec/Fitness-Tracker-Workout-Planner.git
+cd Fitness-Tracker-Workout-Planner/backend
 npm install
-cp .env.example .env
-# Edit .env with your configuration
-npm run dev
 ```
 
-### 3. Frontend Setup
+Copy `.env.example` to `.env` (PowerShell: `Copy-Item .env.example .env`; bash: `cp .env.example .env`). Set `MONGODB_URI` if needed. Generate two different secrets with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` and put them in JWT_SECRET and JWT_REFRESH_SECRET. Blank secrets generate temporary development keys, so logins expire when the server restarts. Never commit secrets.
 
-```bash
-cd frontend
-npm install
+```sh
+npm run seed
 npm start
 ```
 
-### 4. Access Application
+The seed command adds five starter exercises without overwriting existing exercises. Check http://localhost:5000/health; it should return status ok and a connected database.
 
-- Frontend: http://localhost:3000
-- Backend API: http://localhost:5000
-- API Health: http://localhost:5000/api/health
+Open another terminal from the cloned repository:
 
-## 📚 Documentation
-
-- [API Documentation](./docs/API.md) - Complete API reference
-- [Setup Guide](./docs/SETUP.md) - Detailed setup instructions for all platforms
-- [Deployment Guide](./docs/DEPLOYMENT.md) - Production deployment guide
-- [Architecture](./docs/architecture.md) - System architecture and design decisions
-- [Contributing](./CONTRIBUTING.md) - Contribution guidelines
-
-## 🔒 Security Features
-
-- **JWT Authentication**: Secure token-based authentication
-- **Password Hashing**: bcrypt with configurable rounds
-- **Input Validation**: express-validator with custom rules
-- **Rate Limiting**: Protection against brute force and DDoS
-- **Security Headers**: Helmet.js for secure HTTP headers
-- **Input Sanitization**: XSS and MongoDB injection protection
-- **CORS**: Configurable cross-origin resource sharing
-
-## 🧪 Testing
-
-```bash
-# Backend tests
-cd backend
-npm test
-npm run test:coverage
-
-# Frontend tests
+```sh
 cd frontend
-npm test
-npm run test:coverage
+npm install
+npm run dev
 ```
 
-## 🚢 Deployment
+Open http://localhost:3000, register a new account, log in, and browse the exercise library or create a workout. Keep both terminals open. The Vite development server proxies API requests to the local backend. For an independently hosted frontend set VITE_API_BASE_URL and configure the backend CORS_ORIGIN accordingly.
 
-### Docker
+## Verification
 
-```bash
-docker build -t fitness-tracker -f deploy/Dockerfile .
-docker run -p 5000:5000 \
-  -e MONGODB_URI=your-mongodb-uri \
-  -e JWT_SECRET=your-secret \
-  fitness-tracker
-```
+From backend, `npm test` performs HTTP and model validation checks without a database. With a running MongoDB instance, `npm run test:integration` checks registration, duplicate users, login and health. It uses a separate fitness-tracker-test database; never point it at valuable data. From frontend, `npm run build` creates the production bundle.
 
-### AWS Elastic Beanstalk
+If connection fails, confirm that MongoDB is running on port 27017 and that your URI is correct. If login or workouts fail, check backend output and the browser developer console. This project is intended for local use; public deployment requires additional authentication/security review, HTTPS, persistent secrets, monitoring, and privacy safeguards. The exercise library is not personalized medical advice.
 
-```bash
-eb init -p docker fitness-tracker
-eb create fitness-tracker-env
-eb deploy
-```
-
-See [Deployment Guide](./docs/DEPLOYMENT.md) for detailed instructions.
-
-## 📊 API Endpoints
-
-### Authentication
-- `POST /api/v1/users/register` - Register new user
-- `POST /api/v1/users/login` - Authenticate user
-
-### Workouts
-- `GET /api/v1/workouts` - Get user workouts
-- `POST /api/v1/workouts` - Create workout
-- `PUT /api/v1/workouts/:id` - Update workout
-- `DELETE /api/v1/workouts/:id` - Delete workout
-- `GET /api/v1/workouts/stats` - Get workout statistics
-
-### Exercises
-- `GET /api/v1/exercises` - Search exercises
-- `POST /api/v1/exercises` - Create exercise
-- `GET /api/v1/exercises/:id` - Get exercise by ID
-- `PUT /api/v1/exercises/:id` - Update exercise
-- `DELETE /api/v1/exercises/:id` - Delete exercise
-
-### Social
-- `GET /api/v1/social/posts` - Get posts
-- `POST /api/v1/social/posts` - Create post
-- `POST /api/v1/social/posts/:id/like` - Like/unlike post
-- `POST /api/v1/social/comments` - Create comment
-- `GET /api/v1/social/comments` - Get comments
-- `GET /api/v1/social/challenges` - Get challenges
-- `POST /api/v1/social/challenges/:id/join` - Join challenge
-
-### Health
-- `GET /api/health` - Health check
-- `GET /api/health/ready` - Readiness probe
-- `GET /api/health/live` - Liveness probe
-
-See [API Documentation](./docs/API.md) for complete details.
-
-## 🏛️ Tech Stack
-
-### Backend
-- **Node.js** - Runtime environment
-- **Express.js** - Web framework
-- **MongoDB** - Database
-- **Mongoose** - ODM
-- **JWT** - Authentication
-- **Winston** - Logging
-- **Joi/express-validator** - Validation
-
-### Frontend
-- **React** - UI library
-- **React Router** - Routing
-- **Axios** - HTTP client
-- **Chart.js** - Data visualization
-- **Tailwind CSS** - Styling
-
-### DevOps
-- **Docker** - Containerization
-- **GitHub Actions** - CI/CD
-- **ESLint** - Code linting
-- **Mocha/Chai** - Testing
-
-## 📈 Performance
-
-- Database indexes on frequently queried fields
-- Query optimization with aggregation pipelines
-- Response compression
-- Efficient pagination
-- Connection pooling
-
-## 🔍 Monitoring
-
-- Health check endpoints
-- Comprehensive logging (Winston)
-- Error tracking ready (Sentry integration)
-- Performance metrics
-- Database connection monitoring
-
-## 🤝 Contributing
-
-Contributions are welcome! Please read [CONTRIBUTING.md](./CONTRIBUTING.md) for guidelines.
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'feat: Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-## 📝 License
-
-This project is licensed under the MIT License - see the [LICENSE.md](./LICENSE.md) file for details.
-
-## 👥 Authors
-
-- **Joseph Jilovec** - Initial work
-
-## 🙏 Acknowledgments
-
-- Clean Architecture principles by Robert C. Martin
-- Express.js community
-- React community
-- MongoDB community
-
-## 📞 Support
-
-For support, email support@fitness-tracker.com or open an issue on GitHub.
-
----
-
-**Built with ❤️ using Clean Architecture principles**
+MIT license.

@@ -8,23 +8,29 @@ const { expect } = require('chai');
 const request = require('supertest');
 const app = require('../src/server');
 const User = require('../src/entities/User');
+const Workout = require('../src/entities/Workout');
+const Exercise = require('../src/entities/Exercise');
 const { connectDB, disconnectDB } = require('../src/database/connection');
 
 describe('Example Test Suite', () => {
   before(async () => {
     // Connect to test database
-    process.env.MONGODB_URI = process.env.MONGODB_URI_TEST || 'mongodb://localhost:27017/fitness-tracker-test';
     await connectDB();
   });
 
   after(async () => {
+    if (require('mongoose').connection.readyState !== 1) return;
     // Clean up and disconnect
+    await Workout.deleteMany({});
+    await Exercise.deleteMany({});
     await User.deleteMany({});
     await disconnectDB();
   });
 
   beforeEach(async () => {
     // Clean up before each test
+    await Workout.deleteMany({});
+    await Exercise.deleteMany({});
     await User.deleteMany({});
   });
 
@@ -66,7 +72,7 @@ describe('Example Test Suite', () => {
         .send(userData)
         .expect(409);
 
-      expect(res.body.status).to.equal('error');
+      expect(res.body.status).to.equal('fail');
       expect(res.body.message).to.include('already exists');
     });
 
@@ -82,7 +88,7 @@ describe('Example Test Suite', () => {
         .send(userData)
         .expect(422);
 
-      expect(res.body.status).to.equal('error');
+      expect(res.body.status).to.equal('fail');
       expect(res.body.errors).to.be.an('array');
     });
   });
@@ -128,9 +134,22 @@ describe('Example Test Suite', () => {
         .send(credentials)
         .expect(401);
 
-      expect(res.body.status).to.equal('error');
+      expect(res.body.status).to.equal('fail');
       expect(res.body.message).to.include('Invalid credentials');
     });
+  });
+
+  it('creates, lists and deletes a real authenticated workout', async () => {
+    const reg = await request(app).post('/api/v1/users/register').send({username: 'workoutuser', email: 'workout@example.com', password: 'TestPass123'}).expect(201);
+    const token = `Bearer ${reg.body.data.token}`;
+    const exercise = await Exercise.create({name:'Test squat', muscleGroup:['Legs'], equipment:['Bodyweight'], difficulty:'Beginner'});
+    const library = await request(app).get('/api/v1/exercises').set('Authorization', token).expect(200);
+    expect(library.body.data.exercises).to.have.lengthOf(1);
+    const created = await request(app).post('/api/v1/workouts').set('Authorization', token).send({title:'Sample workout', exercises:[String(exercise._id)], duration:20}).expect(201);
+    const id = created.body.data.workout.id;
+    const list = await request(app).get('/api/v1/workouts').set('Authorization', token).expect(200);
+    expect(list.body.data.workouts).to.have.lengthOf(1);
+    await request(app).delete(`/api/v1/workouts/${id}`).set('Authorization', token).expect(200);
   });
 
   describe('Health Check', () => {

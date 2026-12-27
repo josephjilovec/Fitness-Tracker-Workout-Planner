@@ -18,7 +18,7 @@ const config = {
 
   // MongoDB Configuration
   mongodb: {
-    uri: process.env.MONGODB_URI || 'mongodb://localhost:27017/fitness-tracker',
+    uri: process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/fitness-tracker',
     options: {
       useNewUrlParser: true,
       useUnifiedTopology: true,
@@ -34,14 +34,14 @@ const config = {
       if (process.env.NODE_ENV === 'production') {
         throw new Error('JWT_SECRET must be set in production');
       }
-      return 'development-secret-change-in-production';
+      return require('crypto').randomBytes(32).toString('hex');
     })(),
     expiresIn: process.env.JWT_EXPIRES_IN || '1h',
     refreshSecret: process.env.JWT_REFRESH_SECRET || (() => {
       if (process.env.NODE_ENV === 'production') {
         throw new Error('JWT_REFRESH_SECRET must be set in production');
       }
-      return 'development-refresh-secret-change-in-production';
+      return require('crypto').randomBytes(32).toString('hex');
     })(),
     refreshExpiresIn: process.env.JWT_REFRESH_EXPIRES_IN || '7d',
   },
