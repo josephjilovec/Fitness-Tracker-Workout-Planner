@@ -11,6 +11,7 @@ import { format } from 'date-fns';
 import { apiService } from '../services/api';
 import useApi from '../hooks/useApi';
 import LoadingSpinner from './LoadingSpinner';
+import { readRoutineDraft } from '../utils/routineDraft.mjs';
 
 /**
  * WorkoutPlanner component
@@ -25,6 +26,9 @@ const WorkoutPlanner = () => {
     caloriesBurned: '',
   });
   const [date, setDate] = useState(new Date());
+  const [routinePreview, setRoutinePreview] = useState(null);
+  const [routineError, setRoutineError] = useState('');
+  const [routineLoading, setRoutineLoading] = useState(false);
 
   // Fetch exercises
   const {
@@ -64,12 +68,38 @@ const WorkoutPlanner = () => {
     setFormData((prev) => ({ ...prev, [name]: value }));
   }, []);
 
+  // Local JSON import: no network upload and no automatic workout creation.
+  const handleRoutineImport = useCallback(async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    setRoutineError('');
+    setRoutineLoading(true);
+    try {
+      if (file.size > 5_000_000) throw new Error('Workout timing export exceeds 5 MB.');
+      const preview = readRoutineDraft(JSON.parse(await file.text()));
+      setFormData(preview.formData);
+      setSelectedExercises([]);
+      setRoutinePreview(preview);
+    } catch (error) {
+      setRoutineError(error instanceof SyntaxError ? 'Invalid JSON export.' : error.message);
+    } finally {
+      setRoutineLoading(false);
+    }
+  }, []);
+
+  const clockLabel = (milliseconds) => {
+    const seconds = Math.floor(milliseconds / 1000);
+    const fraction = String(milliseconds % 1000).padStart(3, '0');
+    return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}.${fraction}`;
+  };
+
   // Handle form submission
   const handleSubmit = useCallback(
     async (e) => {
       e.preventDefault();
 
-      if (!formData.title || selectedExercises.length === 0) {
+      if (routineLoading || !formData.title || selectedExercises.length === 0) {
         return;
       }
 
@@ -93,10 +123,12 @@ const WorkoutPlanner = () => {
         });
         setSelectedExercises([]);
         setDate(new Date());
+        setRoutinePreview(null);
+        setRoutineError('');
         resetCreate();
       }
     },
-    [formData, selectedExercises, date, createWorkout, resetCreate],
+    [formData, selectedExercises, date, createWorkout, resetCreate, routineLoading],
   );
 
   if (exercisesLoading) {
@@ -115,6 +147,49 @@ const WorkoutPlanner = () => {
         {/* Workout Form */}
         <div className="bg-white shadow-md rounded-lg p-6">
           <h3 className="text-xl font-semibold mb-4">Create Workout</h3>
+          <div className="mb-4 border rounded p-3">
+            <label htmlFor="routine-timing-file" className="block font-semibold text-gray-700 mb-2">
+              Import V9 timing export (JSON)
+            </label>
+            <input
+              id="routine-timing-file"
+              type="file"
+              accept=".json,application/json"
+              disabled={routineLoading || createLoading}
+              onChange={handleRoutineImport}
+              className="block w-full text-sm"
+            />
+            <p className="text-sm text-gray-600 mt-2">
+              Replaces the unsaved title, description and duration; clears exercise and calorie fields.
+              Review the timing, then select exercise-library items yourself. Nothing is saved by importing.
+            </p>
+            {routineError && <p role="alert" className="text-red-700 mt-2">{routineError}</p>}
+            {routinePreview && (
+              <details open className="mt-3">
+                <summary className="font-semibold text-gray-700">
+                  Imported timing preview ({routinePreview.cues.length} cues)
+                </summary>
+                <ul className="text-sm mt-2">
+                  {routinePreview.blocks.map((block) => (
+                    <li key={block.startMs}>
+                      {clockLabel(block.startMs)}–{clockLabel(block.endMs)}: {block.heading}
+                    </li>
+                  ))}
+                </ul>
+                <ol className="max-h-48 overflow-y-auto border rounded p-2 text-sm mt-2">
+                  {routinePreview.cues.map((cue) => (
+                    <li key={cue.id} className="mb-2">
+                      <strong>{clockLabel(cue.renderedStartMs)}:</strong> {cue.text}
+                    </li>
+                  ))}
+                </ol>
+                <p className="text-sm text-gray-600 mt-2">
+                  Metadata only. Cue times, repetition wording and audio alignment need human review.
+                  The saved tracker entry retains the standard form fields, not this detailed timeline.
+                </p>
+              </details>
+            )}
+          </div>
           <form onSubmit={handleSubmit}>
             <div className="mb-4">
               <label className="block text-gray-700 mb-2">Title *</label>
@@ -187,7 +262,7 @@ const WorkoutPlanner = () => {
             </div>
             <button
               type="submit"
-              disabled={createLoading || !formData.title || selectedExercises.length === 0}
+              disabled={createLoading || routineLoading || !formData.title || selectedExercises.length === 0}
               className="w-full bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {createLoading ? (
