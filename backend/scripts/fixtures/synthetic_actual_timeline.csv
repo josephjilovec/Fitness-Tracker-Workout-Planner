@@ -1,0 +1,4 @@
+cue_id,section,start,actual_voice_sec,from_cache,billed_header,text
+cue_1,intro,00:00.00,3.300,False,0,"Example, ""ready""."
+cue_2,middle,05:00.25,4.315,False,0,Example mention: 4 reps. Review the prompt.
+cue_3,closing,29:50.00,2.000,False,0,Example finish.

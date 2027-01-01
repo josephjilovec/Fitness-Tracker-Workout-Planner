@@ -1,0 +1,17 @@
+{
+  "day": "01_Synthetic",
+  "day_name": "Synthetic",
+  "title": "Synthetic timing example",
+  "subtitle": "Illustrative text cues only, not an exercise prescription.",
+  "target_duration_sec": 1800,
+  "blocks": [
+    {"start_sec": 0, "end_sec": 300, "heading": "Opening", "style": "Example", "summary": "Synthetic opening"},
+    {"start_sec": 300, "end_sec": 1500, "heading": "Middle", "style": "Example", "summary": "Synthetic middle"},
+    {"start_sec": 1500, "end_sec": 1800, "heading": "Closing", "style": "Example", "summary": "Synthetic closing"}
+  ],
+  "cues": [
+    {"id": "cue_1", "start_sec": 0, "section": "intro", "stitch": "reset", "text": "Example, \"ready\"."},
+    {"id": "cue_2", "start_sec": 300.25, "section": "middle", "stitch": "auto", "text": "Example mention: 4 reps. Review the prompt."},
+    {"id": "cue_3", "start_sec": 1790, "section": "closing", "stitch": "auto", "text": "Example finish."}
+  ]
+}

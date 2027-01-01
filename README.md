@@ -31,6 +31,14 @@ npm run dev
 
 Open http://localhost:3000, register a new account, log in, and browse the exercise library or create a workout. Keep both terminals open. The Vite development server proxies API requests to the local backend. For an independently hosted frontend set VITE_API_BASE_URL and configure the backend CORS_ORIGIN accordingly.
 
+## Optional YouTube Workout V9 timing import
+
+Re-use a local V9 workout script and renderer CSV without touching audio.
+Generate a normalized timing JSON with the offline importer, then review it
+and prefill an unsaved planned workout in the local Workout Planner. Select
+exercise-library items manually before saving. See [routine import and timing
+limitations](docs/ROUTINE_IMPORT.md) for a synthetic example and instructions.
+
 ## Verification
 
 From backend, `npm test` performs HTTP and model validation checks without a database. With a running MongoDB instance, `npm run test:integration` checks registration, duplicate users, login and health. It uses a separate fitness-tracker-test database; never point it at valuable data. From frontend, `npm run build` creates the production bundle.
